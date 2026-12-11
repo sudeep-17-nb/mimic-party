@@ -1,0 +1,25 @@
+# Builds a debug APK of the app as a thin Android wrapper around your deployed server. (Not run in my sandbox — verify on first push.)
+name: Android APK
+on: { workflow_dispatch: { inputs: { server_url: { description: "https://your-deployed-server", required: true } } } }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Build web + Android project
+        working-directory: client
+        env: { VITE_SERVER_URL: "${{ inputs.server_url }}" }
+        run: |
+          npm ci && npm i @capacitor/core @capacitor/cli @capacitor/android --no-save
+          npm run build
+          npx cap init "Mimic Mania" com.mimicmania.app --web-dir dist
+          npx cap add android
+          npx cap sync android
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><application#' android/app/src/main/AndroidManifest.xml
+          cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: mimic-mania-debug-apk, path: client/android/app/build/outputs/apk/debug/app-debug.apk }

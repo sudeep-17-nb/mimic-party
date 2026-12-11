@@ -1,0 +1,1 @@
+{ "name": "Mimic Mania", "short_name": "Mimic Mania", "start_url": "/", "display": "standalone", "orientation": "portrait", "background_color": "#2a0b3d", "theme_color": "#2a0b3d", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }] }
